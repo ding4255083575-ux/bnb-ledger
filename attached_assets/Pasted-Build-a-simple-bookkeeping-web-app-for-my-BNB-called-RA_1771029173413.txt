@@ -1,0 +1,94 @@
+Build a simple bookkeeping web app for my BNB called “RAINIER BNB”. Use Next.js (App Router) + Prisma + SQLite. Clean UI, mobile friendly.
+
+Core requirements:
+1) Income ledger (Revenue):
+- Fields:
+  - date (YYYY-MM-DD)
+  - room_number
+  - channel (Airbnb, Booking, Walk-in, Other)
+  - nights (integer, optional but recommended)
+  - amount
+  - currency (USD or CRC)
+  - payment_method (Cash, CreditCard, PayPal, SINPE)
+  - note (optional)
+- CRUD operations, filtering by date range, room, currency, payment_method, channel
+- Table view + “Add income” form
+- CSV export
+
+2) Expense ledger:
+- Fields:
+  - date
+  - category (Groceries, Salary, Security, Utilities, Maintenance, Supplies, Other)
+  - vendor/store
+  - description
+  - amount
+  - currency (USD/CRC)
+  - payment_method (Cash, CreditCard, PayPal, SINPE)
+  - receipt_image (optional file upload; store file in app storage and save URL/path in DB)
+  - note (optional)
+- CRUD operations, filtering, table view + “Add expense”
+- CSV export
+- Ability to click and view/download receipt image from expense list and expense detail
+
+3) Exchange rates:
+- Table exchange_rates: date unique, crc_per_usd (number)
+- UI to add/edit daily exchange rates
+- Conversion rule: use same-day rate; if missing, use most recent previous rate
+
+4) Opening balances (IMPORTANT for cash accounting):
+- Table opening_balances: as_of_date, payment_method, currency, amount
+- UI to set opening balances (one per payment_method + currency)
+- Allow editing
+
+5) Dashboard:
+- Date range selector (this month, last month, custom)
+- Show totals:
+  a) total income by currency (USD total, CRC total)
+  b) total expenses by currency (USD total, CRC total)
+  c) net profit (income - expenses) by currency
+  d) USD-equivalent totals (base currency = USD) using exchange rates
+- Show balances by payment_method (Cash, SINPE, PayPal, CreditCard):
+  balance = opening_balance + sum(income) - sum(expenses)
+  Display balance as:
+    - USD amount, CRC amount
+    - USD-equivalent (base currency) using exchange rates
+- Reports (simple):
+  - Income by channel (Airbnb/Booking/Walk-in)
+  - Income by room
+  - Expenses by category
+
+6) Pages / Routes:
+- /dashboard
+- /income
+- /expenses
+- /rates
+- /settings (rooms list, categories list, opening balances)
+
+Data model (Prisma):
+- income(
+    id, date, room_number, channel, nights,
+    amount, currency, payment_method, note
+  )
+- expenses(
+    id, date, category, vendor, description,
+    amount, currency, payment_method,
+    receipt_image_path, note
+  )
+- exchange_rates(id, date, crc_per_usd)
+- opening_balances(id, as_of_date, payment_method, currency, amount)
+
+File upload (receipt_image) implementation:
+- Use a simple upload endpoint (API route) that accepts image files (jpg/png/pdf).
+- Save to /public/uploads (or a persistent storage folder supported by Replit).
+- Store the relative path (e.g. /uploads/receipt_2026-02-13_xxx.png) in DB.
+- Add basic validation: max file size (e.g. 5–10MB) and allowed mime types.
+
+Implementation notes:
+- Use server actions or API routes for CRUD.
+- Validate inputs: date required, amount > 0, nights >= 0 (or >=1 if provided).
+- Use enums for currency, payment_method, channel, category.
+- Seed sample data (a few income/expense rows + one exchange rate + opening balances).
+- Provide README with setup and how to run on Replit.
+
+Goal:
+A working accounting app focused on CASH accounting for RAINIER BNB with multi-currency (USD/CRC), balance per payment method, and receipt uploads.

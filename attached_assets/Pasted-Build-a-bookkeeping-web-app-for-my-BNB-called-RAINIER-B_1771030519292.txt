@@ -1,0 +1,174 @@
+Build a bookkeeping web app for my BNB called “RAINIER BNB”.
+
+Tech stack:
+- Next.js (App Router)
+- Prisma
+- SQLite
+- Clean, mobile-friendly UI
+- Use server actions or API routes for CRUD
+
+AUTH + MULTI-USER (REQUIRED):
+- Implement login with username + password (no email required).
+- Support multiple users.
+- Store users in DB with hashed passwords (bcrypt).
+- Roles:
+  1) ADMIN (owner)
+  2) STAFF (employees)
+- After login, use role-based access control on both UI and server-side routes/actions.
+
+LANGUAGE RULES (VERY IMPORTANT):
+- The app supports TWO languages only: Spanish (ES) and Simplified Chinese (ZH).
+- ADMIN user interface MUST always be Chinese (ZH) by default, with optional ability to switch to Spanish if needed.
+- STAFF user interface MUST be Spanish ONLY (no language switcher for STAFF).
+- Spanish should be the default language for non-admin contexts.
+- Implement i18n with JSON dictionaries per language and a translation helper (key-based).
+- All UI labels, buttons, menus, forms, tables, reports must be translated.
+
+ROLE PERMISSIONS (VERY IMPORTANT):
+ADMIN can:
+- Create / edit / delete Income and Expenses
+- Manage Exchange Rates
+- Manage Opening Balances
+- Manage Rooms list and Categories list
+- Manage Users (create staff accounts, reset passwords, disable accounts)
+- Export CSV
+
+STAFF can:
+- Create and edit Income and Expenses
+- View Dashboard / Reports
+- Upload receipt images for Expenses
+- Export CSV (optional)
+STAFF cannot:
+- Delete ANY record (Income/Expenses/Rates/Opening balances)
+- Manage Users
+- Change system settings (rooms/categories/opening balances) unless explicitly allowed (default: not allowed)
+
+Deletion restriction details:
+- In UI: hide delete buttons for STAFF.
+- On server: enforce role check so STAFF delete requests are rejected.
+- Optional safer approach: implement soft-delete for ADMIN only (deleted_at), and STAFF never can delete.
+
+Core modules:
+
+1) Income ledger (Ingresos / 收入):
+Fields:
+- date (YYYY-MM-DD)
+- room_number
+- channel (Airbnb, Booking, Walk-in, Other)
+- nights (integer, optional)
+- amount
+- currency (USD or CRC)
+- payment_method (Cash, CreditCard, PayPal, SINPE)
+- note (optional)
+Features:
+- CRUD with filtering (date range, room, currency, payment_method, channel)
+- Table view + Add/Edit forms
+- CSV export
+Permissions: STAFF can create/edit, cannot delete. ADMIN full access.
+
+2) Expense ledger (Gastos / 支出):
+Fields:
+- date
+- category (Groceries, Salary, Security, Utilities, Maintenance, Supplies, Other)
+- vendor/store (e.g. Walmart, Pali, security company)
+- description (e.g. milk, coffee)
+- amount
+- currency (USD/CRC)
+- payment_method (Cash, CreditCard, PayPal, SINPE)
+- receipt_image (optional upload)
+- note (optional)
+Receipt upload requirements:
+- Accept jpg/png/pdf
+- Validate max 10MB
+- Save to /public/uploads (or a persistent folder supported by Replit)
+- Store relative path in DB (receipt_image_path)
+- Allow viewing receipt from list and detail
+Features:
+- CRUD with filtering (date, category, vendor, currency, payment_method)
+- CSV export
+Permissions: STAFF can create/edit, cannot delete. ADMIN full access.
+
+3) Exchange Rates (Tipo de Cambio / 汇率):
+Model:
+- date unique
+- crc_per_usd (number)
+UI:
+- Add/Edit exchange rates
+Conversion:
+- Use same-day rate; if missing, use most recent previous rate
+Permissions:
+- ADMIN can manage (create/edit/delete)
+- STAFF view-only (no edits)
+
+4) Opening Balances (Saldo Inicial / 期初余额):
+Model:
+- as_of_date
+- payment_method
+- currency
+- amount
+UI:
+- Manage opening balances per payment_method + currency
+Permissions:
+- ADMIN only (STAFF view-only or hidden)
+
+5) Dashboard (Panel / 仪表盘):
+- Date range selector (this month, last month, custom)
+Show totals:
+a) Total income by currency (USD total, CRC total)
+b) Total expenses by currency (USD total, CRC total)
+c) Net profit (income - expenses) by currency
+d) USD-equivalent totals (base currency = USD) using exchange rates
+Balances by payment_method (Cash, SINPE, PayPal, CreditCard):
+- balance = opening_balance + sum(income) - sum(expenses)
+- Show USD amount + CRC amount + USD-equivalent
+Reports:
+- Income by channel
+- Income by room
+- Expenses by category
+(Optional) simple charts.
+
+6) Settings (Configuración / 设置):
+- Rooms list management (room numbers)
+- Categories list management (optional, or keep default categories)
+- User management (ADMIN only): create STAFF users, reset passwords, disable accounts
+Permissions:
+- ADMIN only
+
+Routes:
+- /login
+- /dashboard
+- /income
+- /expenses
+- /rates
+- /settings (admin only, with subpages: rooms, categories, users, opening-balances)
+
+Database schema (Prisma):
+- User: id, username (unique), password_hash, role (ADMIN/STAFF), is_active, created_at, updated_at
+- Income: id, date, room_number, channel, nights, amount, currency, payment_method, note, created_by_user_id, created_at, updated_at
+- Expenses: id, date, category, vendor, description, amount, currency, payment_method, receipt_image_path, note, created_by_user_id, created_at, updated_at
+- ExchangeRate: id, date (unique), crc_per_usd, created_at, updated_at
+- OpeningBalance: id, as_of_date, payment_method, currency, amount, created_at, updated_at
+(Optional) Soft delete fields for ADMIN-only delete:
+- deleted_at nullable on Income/Expenses (and hide deleted records by default)
+
+Validation:
+- amount > 0
+- nights >= 0
+- date required
+- enums for currency, payment_method, channel, category, role
+
+Security:
+- Hash passwords using bcrypt
+- Protect routes with middleware/session checks
+- Enforce permissions in server actions/API (not only UI)
+
+Seed data:
+- Create one ADMIN user (username: admin, password: changeMeNow123) and at least one STAFF user (username: staff1, password: changeMeNow123)
+- Seed one exchange rate and one opening balance example
+
+Deliverables:
+- Working deployed app on Replit
+- Prisma schema + migrations
+- README with setup instructions, how to change admin password, and how to add staff users
+Goal:
+A bilingual (Spanish + Chinese) multi-user accounting system for RAINIER BNB with role-based language rules and strict STAFF no-delete enforcement, multi-currency USD/CRC, cash-focused balances, receipt uploads, and reporting.

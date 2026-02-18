@@ -1,0 +1,178 @@
+🔧 UPDATE INSTRUCTIONS – RAINIER BNB APP
+
+Please update the existing RAINIER BNB bookkeeping web app with the following modifications. Do NOT rebuild the project from scratch. Modify the current system.
+
+✅ 1) Replace “This Month” Dropdown with Full Date Range Picker
+Current Issue
+
+The dashboard only allows “This Month / Last Month”.
+
+Required Change
+
+Replace the top-right filter with a Date Range Picker.
+
+Requirements
+
+Add a date range selector (start date + end date).
+
+Default selection = Current Month
+
+Include quick presets:
+
+Today
+
+Yesterday
+
+Last 7 Days
+
+Last 30 Days
+
+This Month
+
+Last Month
+
+Custom Range
+
+The selected date range must update:
+
+Total Income
+
+Total Expenses
+
+Net Profit
+
+USD Equivalent
+
+Income Mix chart
+
+Balance Distribution chart
+
+The filter must work dynamically without page reload.
+
+When refreshing the page:
+
+Default back to Current Month.
+
+✅ 2) Add Multi-Language Support (Default Spanish)
+Required Languages
+
+Español (es) → DEFAULT
+
+中文 (zh)
+
+(Optional: English)
+
+Requirements
+
+Add language selector inside Settings page.
+
+All UI text must be internationalized:
+
+Sidebar menu
+
+Buttons
+
+Table headers
+
+Forms
+
+Validation messages
+
+Dashboard labels
+
+Charts
+
+Notifications
+
+Store selected language:
+
+If authenticated user → save in DB (user.language)
+
+Otherwise → LocalStorage fallback
+
+Date and number formatting:
+
+Spanish → DD/MM/YYYY
+
+Chinese → YYYY-MM-DD
+
+Default Behavior
+
+When a new user logs in, language must be Spanish by default.
+
+✅ 3) Add User / Employee Management (Role System)
+Goal
+
+Admin can create and manage employees.
+
+Add New Menu:
+
+"Users" (visible only to Admin)
+
+Roles Required
+1. Admin
+
+Full access
+
+Can manage users
+
+Can change settings
+
+Can edit/delete records
+
+2. Staff
+
+Can create Income and Expenses
+
+Can view Dashboard
+
+Cannot manage users
+
+Cannot change system settings
+
+Admin Capabilities
+
+Create user (name, email, password OR invitation link)
+
+Assign role (Admin / Staff)
+
+Activate / deactivate account
+
+Reset password
+
+Database Changes Required
+
+Add to User model:
+
+role: "ADMIN" | "STAFF"
+
+isActive: boolean
+
+language: string (es/zh)
+
+Add to Income / Expense:
+
+createdBy (userId reference)
+
+updatedBy (userId reference)
+
+Security Requirement
+
+Use proper role-based access control (RBAC).
+Unauthorized users must NOT access restricted routes even via URL.
+
+⚠️ IMPORTANT
+
+Do NOT break existing financial data.
+Keep all current records.
+Only implement the modifications above.
+
+If using Next.js:
+
+Use a modern DateRangePicker component
+
+Implement proper i18n library (next-intl or similar)
+
+Ensure responsive mobile layout remains intact
+
+END OF INSTRUCTIONS.

@@ -1,17 +1,36 @@
-import { pgTable, text, serial, integer, numeric, date, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, numeric, date, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { sql } from "drizzle-orm";
 
 // Enums
 export const CURRENCIES = ["USD", "CRC"] as const;
 export const PAYMENT_METHODS = ["Cash", "CreditCard", "PayPal", "SINPE"] as const;
 export const CHANNELS = ["Airbnb", "Booking", "Walk-in", "Other"] as const;
 export const CATEGORIES = ["Groceries", "Salary", "Security", "Utilities", "Maintenance", "Supplies", "Other"] as const;
+export const ROLES = ["ADMIN", "STAFF"] as const;
+export const LANGUAGES = ["es", "zh"] as const;
+
+// --- Users Table ---
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+  role: text("role", { enum: ROLES }).notNull().default("STAFF"),
+  isActive: boolean("is_active").notNull().default(true),
+  language: text("language", { enum: LANGUAGES }).notNull().default("es"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
 
 // --- Income Table ---
 export const income = pgTable("income", {
   id: serial("id").primaryKey(),
-  date: date("date").notNull(), // YYYY-MM-DD
+  date: date("date").notNull(), 
   roomNumber: text("room_number").notNull(),
   channel: text("channel", { enum: CHANNELS }).notNull(),
   nights: integer("nights").default(1),
@@ -19,6 +38,8 @@ export const income = pgTable("income", {
   currency: text("currency", { enum: CURRENCIES }).notNull(),
   paymentMethod: text("payment_method", { enum: PAYMENT_METHODS }).notNull(),
   note: text("note"),
+  createdBy: integer("created_by").references(() => users.id),
+  updatedBy: integer("updated_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -38,6 +59,8 @@ export const expenses = pgTable("expenses", {
   paymentMethod: text("payment_method", { enum: PAYMENT_METHODS }).notNull(),
   receiptImagePath: text("receipt_image_path"),
   note: text("note"),
+  createdBy: integer("created_by").references(() => users.id),
+  updatedBy: integer("updated_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

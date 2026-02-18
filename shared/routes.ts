@@ -3,7 +3,8 @@ import {
   insertIncomeSchema, income, 
   insertExpenseSchema, expenses, 
   insertExchangeRateSchema, exchangeRates,
-  insertOpeningBalanceSchema, openingBalances 
+  insertOpeningBalanceSchema, openingBalances,
+  insertUserSchema, users
 } from './schema';
 
 export const errorSchemas = {
@@ -19,13 +20,96 @@ export const errorSchemas = {
   }),
 };
 
-// Query Params Schemas
 export const dateRangeSchema = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
 });
 
 export const api = {
+  auth: {
+    login: {
+      method: 'POST' as const,
+      path: '/api/auth/login' as const,
+      input: z.object({
+        username: z.string().min(1),
+        password: z.string().min(1),
+      }),
+      responses: {
+        200: z.object({
+          id: z.number(),
+          username: z.string(),
+          role: z.string(),
+          language: z.string(),
+          isActive: z.boolean(),
+        }),
+        401: errorSchemas.validation,
+      },
+    },
+    logout: {
+      method: 'POST' as const,
+      path: '/api/auth/logout' as const,
+      responses: {
+        200: z.object({ ok: z.boolean() }),
+      },
+    },
+    me: {
+      method: 'GET' as const,
+      path: '/api/auth/me' as const,
+      responses: {
+        200: z.object({
+          id: z.number(),
+          username: z.string(),
+          role: z.string(),
+          language: z.string(),
+          isActive: z.boolean(),
+        }).nullable(),
+      },
+    },
+  },
+  users: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/users' as const,
+      responses: {
+        200: z.array(z.object({
+          id: z.number(),
+          username: z.string(),
+          role: z.string(),
+          isActive: z.boolean(),
+          language: z.string(),
+          createdAt: z.string().nullable(),
+        })),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/users' as const,
+      input: z.object({
+        username: z.string().min(1),
+        password: z.string().min(4),
+        role: z.enum(["ADMIN", "STAFF"]),
+        language: z.enum(["es", "zh"]).optional(),
+      }),
+      responses: {
+        201: z.object({ id: z.number(), username: z.string(), role: z.string() }),
+        400: errorSchemas.validation,
+      },
+    },
+    update: {
+      method: 'PUT' as const,
+      path: '/api/users/:id' as const,
+      input: z.object({
+        isActive: z.boolean().optional(),
+        language: z.enum(["es", "zh"]).optional(),
+        password: z.string().min(4).optional(),
+        role: z.enum(["ADMIN", "STAFF"]).optional(),
+      }),
+      responses: {
+        200: z.object({ id: z.number(), username: z.string(), role: z.string(), isActive: z.boolean(), language: z.string() }),
+        404: errorSchemas.notFound,
+      },
+    },
+  },
   income: {
     list: {
       method: 'GET' as const,
